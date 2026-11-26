@@ -1,10 +1,11 @@
+import os
 import sqlite3
 from hashids import Hashids
 from flask import Flask, render_template, request, flash, redirect, url_for
 
 #create flask application object
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 's3crEtKey'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-only-change-me')
 hashids = Hashids(min_length=4, salt=app.config['SECRET_KEY'])
 #flask view function, return value of index page gets converted into an html response thats sent using app route.
 #if request is get, skips the request form and sends user to index.html page.
@@ -21,8 +22,7 @@ def index():
             flash('The URL is required!')
             return redirect(url_for('index'))
 
-        url_data = conn.execute('INSERT INTO urls (original_url) VALUES (?)',
-                                (url,))
+        url_data = conn.execute('INSERT INTO urls (original_url) VALUES (?)',(url,))
         conn.commit()
         conn.close()
 
@@ -58,9 +58,14 @@ def url_redirect(id):
         else:
             flash("That url is invalid!")
             return redirect(url_for('index'))
-        
-@app.route('/stats')
-def stats():
-     conn = db_connection()
 
-     
+# @app.route('/stats')
+# def stats():
+#     conn = sqlite3.connect("database.db")
+#     conn.row_factory = sqlite3.Row
+
+#     urls = conn.execute('SELECT * FROM urls').fetchall()
+#     conn.commit()
+#     conn.close()
+
+#     return render_template('stats.html', urls=urls)
